@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ملخّص ليلة الاختبار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Aref+Ruqaa:wght@700&display=swap">
+<style>
+/* VOICE: friendly exam-night quiz for KAU students, Arabic first
+   IDEA: a real exam paper you sit, grade, then turn over to write your plan
+   PICTURE: the lined exam sheet itself, with red margin, stamps and score circle
+   COLOUR/TYPE: paper white, ink navy #1F2A44, marker yellow #F5D547, red pen #B5462E; Tajawal + Aref Ruqaa headline
+   LAYOUT: one centred sheet, sections stacked: cover, questions, score, plan, tracker */
+:root{color-scheme:light dark;--bg:light-dark(#EEF1F6,#10141d);--paper:light-dark(#FFFDF7,#1a2030);--ink:light-dark(#1F2A44,#E8ECF4);--soft:light-dark(#5A6478,#A9B3C6);--line:light-dark(#DCE3EE,#2a3246);--red:light-dark(#B5462E,#F08A72);--yel:#F5D547;--grn:light-dark(#2F8F5B,#6FD39A);--grnbg:light-dark(#E3F3E9,#173326);--redbg:light-dark(#FBE7E2,#3a1f1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Tajawal,Tahoma,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.sheet{max-width:760px;margin:clamp(12px,3vw,40px) auto;background:var(--paper);background-image:repeating-linear-gradient(to bottom,transparent 0 35px,var(--line) 35px 36px);border-radius:6px;box-shadow:0 1px 0 var(--line),0 18px 40px -20px rgba(20,30,60,.35);position:relative;padding:clamp(20px,4vw,44px) clamp(18px,4vw,48px) clamp(20px,4vw,44px) clamp(18px,4vw,40px);border-right:3px solid var(--red)}
+h1,h2{line-height:1.1;text-wrap:balance;margin:0}
+.mark{background:var(--yel);color:#1F2A44;padding:0 .2em;border-radius:3px}
+.btn{min-height:48px;padding:10px 22px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,.day:focus-visible,.item:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="sheet">
+
+<style>
+.top{display:flex;justify-content:space-between;gap:12px;color:var(--red);font-weight:700;font-size:15px}
+.cover{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin-top:18px}
+.cover h1{font:700 clamp(40px,8vw,64px)/1.05 'Aref Ruqaa',serif}
+.cover .subj{font-size:20px;margin-top:6px}
+.score-circle{width:120px;height:120px;border:3px solid var(--red);border-radius:50%;display:grid;place-items:center;text-align:center;color:var(--red);font-weight:800;transform:rotate(-8deg)}
+.score-circle b{font-size:40px;line-height:1;display:block}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin:22px 0 8px;align-items:center}
+.meta input{border:0;border-bottom:2px dotted var(--soft);background:transparent;padding:6px 2px;min-width:160px;font-size:17px}
+.timer{font-weight:800;font-variant-numeric:tabular-nums}
+.tip{background:var(--yel);color:#1F2A44;padding:12px 16px;border-radius:4px;font-weight:700;transform:rotate(-.6deg);margin:14px 0 4px}
+@media(max-width:520px){.cover{grid-template-columns:1fr}.score-circle{width:96px;height:96px;justify-self:start}}
+</style>
+<div class="top"><span>الصفحة الأولى · CLN 604</span><span>جامعة الملك عبدالعزيز</span></div>
+<section class="cover">
+  <div>
+    <h1>الاختبار النهائي</h1>
+    <p class="subj">مادة: <span class="mark">ملخّص ليلة الاختبار</span></p>
+  </div>
+  <div class="score-circle" aria-live="polite"><div><b id="scoreTop">–</b>من ٥</div></div>
+</section>
+<div class="meta">
+  <label>الاسم: <input id="name" autocomplete="off" placeholder="اكتب اسمك"></label>
+  <span>الوقت: <span class="timer" id="timer">٣:٠٠</span></span>
+  <button class="btn" id="start">ابدأ الاختبار</button>
+</div>
+<p class="tip">اضغط على إجابة لكل سؤال. بعد ما تختار، يطلع لك الجواب الصحيح وليش. الوقت يبدأ مع أول إجابة.</p>
+
+<style>
+.sec{margin-top:34px}
+.sec h2{font-size:22px;color:var(--red);display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.sec h2 small{color:var(--soft);font-size:15px;font-weight:500}
+.q{padding:14px 0 18px;border-bottom:1px dashed var(--line)}
+.q p.t{font-weight:800;font-size:19px;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opts.tf{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer;text-align:start;transition:border-color .15s,background .15s}
+.opt::before{content:"";width:18px;height:18px;border:2px solid var(--soft);border-radius:50%;flex:none}
+.opt:hover:not([disabled]){border-color:var(--ink)}
+.opt.right{border-color:var(--grn);background:var(--grnbg)}.opt.right::before{background:var(--grn);border-color:var(--grn)}
+.opt.wrong{border-color:var(--red);background:var(--redbg)}.opt.wrong::before{background:var(--red);border-color:var(--red)}
+.opt[disabled]{cursor:default}
+.why{margin:10px 0 0;padding:10px 14px;border-inline-start:4px solid var(--grn);background:var(--grnbg);border-radius:4px;font-size:16px;animation:in .3s ease}
+.why b{display:block}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+.locked{opacity:.45;pointer-events:none;filter:grayscale(.4)}
+</style>
+<div id="quiz">
+  <section class="sec"><h2>القسم الأول: اختر الإجابة <small>٣ درجات</small></h2><div id="partA"></div></section>
+  <section class="sec"><h2>القسم الثاني: صح أو خطأ <small>درجتان</small></h2><div id="partB"></div></section>
+</div>
+
+<style>
+.result{margin-top:30px;padding:20px;border:3px solid var(--ink);border-radius:12px;display:none;gap:14px;align-items:center;grid-template-columns:auto minmax(0,1fr)}
+.result.show{display:grid}
+.result .big{font:800 clamp(44px,9vw,64px)/1 Tajawal,sans-serif;color:var(--red);font-variant-numeric:tabular-nums}
+.result p{margin:0}
+</style>
+<section class="result" id="result" aria-live="polite">
+  <div class="big" id="scoreBig">٠/٥</div>
+  <div><p id="verdict" style="font-weight:800;font-size:19px"></p><p style="color:var(--soft)">الحين اقلب الورقة واكتب خطتك لليلة الاختبار ↓</p></div>
+</section>
+
+<style>
+.plan h2{font:700 clamp(30px,6vw,42px)/1.1 'Aref Ruqaa',serif;color:var(--ink);margin-bottom:6px}
+.box{border:2px solid var(--ink);border-radius:10px;padding:16px;margin-top:16px;background:var(--paper)}
+.box h3{margin:0 0 8px;font-size:18px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.item{min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer}
+.item .p{white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
+.item.on{border-color:var(--grn);background:var(--grnbg)}
+.item.bad .p{color:var(--red)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--grn);transition:width .25s}
+.bar.over i{background:var(--red)}
+.budget{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:700}
+.note{font-size:14px;color:var(--soft);margin:6px 0 0}
+.field{display:flex;gap:8px;align-items:center;margin-top:8px}
+.field span{font-weight:800;width:3.4em;flex:none}
+.field input{flex:1;border:0;border-bottom:2px dotted var(--soft);background:transparent;padding:8px 2px;font-size:16px}
+</style>
+<section class="sec plan">
+  <h2>خطّتي لليلة الاختبار</h2>
+  <p style="margin:0;color:var(--soft)">اكتبها الحين… وطبّقها الليلة.</p>
+
+  <div class="box">
+    <h3>١. اختر سناكك من البقالة · ميزانيتك ١٠ ريال</h3>
+    <p class="note" style="margin:0 0 10px">كل هذي موجودة في نفس البقالة والكافتيريا اللي تشتري منها عادةً. الأسعار تقريبية.</p>
+    <div class="shop" id="shop"></div>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="budget"><span id="spent">صرفت ٠ ريال</span><span id="left">باقي ١٠ ريال</span></div>
+    <p class="note" id="mix">الشرط: بروتين أو ألياف + فاكهة أو تمر + موية.</p>
+  </div>
+
+  <div class="box">
+    <h3>٢. لو اشتهيت شي غير صحي، وش بسوي؟</h3>
+    <div class="field"><span>لو</span><input id="if1" placeholder="اشتهيت شيبس الساعة ٢ الفجر"></div>
+    <div class="field"><span>بسوي</span><input id="then1" placeholder="آكل تمرة ولوز من سناكي"></div>
+  </div>
+</section>
+
+<style>
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:6px}
+.day{min-height:56px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);cursor:pointer;font-weight:800;display:grid;place-items:center;font-size:15px}
+.day.on{background:var(--grn);border-color:var(--grn);color:#fff}
+.goal{font-weight:800;margin-top:10px}
+.foot{margin-top:34px;padding-top:14px;border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--soft)}
+.slogan{background:var(--yel);color:#1F2A44;font-weight:800;padding:2px 10px;border-radius:3px}
+</style>
+<div class="box">
+  <h3>٣. تحدّي ٧ أيام: علّم على كل يوم أكلت فيه سناك صحي</h3>
+  <div class="days" id="days"></div>
+  <p class="goal" id="goal">هدفنا: ٥ أيام من ٧ أو أكثر</p>
+  <p class="note">اضبط منبه على وقت مذاكرتك، وخذ سناكك الصحي قبل ما تبدأ. خطتك تنحفظ في جوالك.</p>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+  <button class="btn ghost" id="again">أعد الاختبار</button>
+</div>
+<div class="foot"><span class="slogan">ذاكر صح، وكُل صح</span><span>CLN 604 · جامعة الملك عبدالعزيز · عبدالله، سطام، نواف</span></div>
+</main>
+
+<script>
+{
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const Q=[
+ {t:'س١: أفضل سناك لجلسة مذاكرة ٣ ساعات؟',o:['أ) مشروب طاقة','ب) كيس شيبس','ج) تمر مع مكسرات','د) لوح شوكولاتة'],a:2,w:'سكر التمر الطبيعي مع البروتين والدهون الصحية في المكسرات يعطونك طاقة ثابتة، بدل ارتفاع سريع ثم هبوط.'},
+ {t:'س٢: وش اللي يخلي السناك يشبعك وقت أطول؟',o:['أ) السكر','ب) البروتين والألياف','ج) الملح','د) الكمية الكبيرة'],a:1,w:'يهضمها الجسم ببطء، فتحس بالشبع وقت أطول وما تدوّر على سناك كل شوي.'},
+ {t:'س٣: الساعة ٢ الليل وتشتهي شيبس. وش أفضل خطة؟',o:['أ) أطلب توصيل','ب) آكل من السناك الصحي اللي جهزته','ج) أشرب مشروب طاقة وأكمل'],a:1,w:'لأنك قررت من قبل: «لو جعت، بآكل من سناكي». فوقت التعب ما تحتار.'},
+ {t:'س٤: مشروب الطاقة يخليك مركّز طول الليل.',o:['صح','خطأ'],a:1,tf:1,w:'يعطيك دفعة قصيرة وبعدها تعب، وكثير من الطلاب يشتكون من آثار جانبية مثل الأرق.'},
+ {t:'س٥: السناك الصحي لازم يكون غالي.',o:['صح','خطأ'],a:1,tf:1,w:'تمر ولبن وموز ومكسرات أرخص من أغلب الوجبات السريعة.'}
+];
+const S=[
+ {n:'تمر',p:1,k:'f'},{n:'لوز صغير',p:3,k:'p'},{n:'موز',p:1,k:'f'},{n:'زبادي',p:2,k:'p'},{n:'لبن صغير',p:2,k:'p'},
+ {n:'خبز بر + جبن',p:4,k:'p'},{n:'تفاحة',p:2,k:'f'},{n:'موية',p:1,k:'w'},
+ {n:'مشروب طاقة',p:8,k:'x'},{n:'شيبس',p:2,k:'x'},{n:'شوكولاتة',p:3,k:'x'},{n:'مشروب غازي',p:3,k:'x'}
+];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('ens_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ens_'+k,JSON.stringify(v))}catch(e){}}};
+let ans={},pick=store.get('pick',[]),days=store.get('days',[0,0,0,0,0,0,0]),tick=null,secs=180;
+
+function renderQ(){
+  const html=i=>{const q=Q[i];const done=i in ans;
+    return `<div class="q"><p class="t">${q.t}</p><div class="opts ${q.tf?'tf':''}">${q.o.map((o,j)=>{
+      let c='';if(done){if(j===q.a)c='right';else if(j===ans[i])c='wrong'}
+      return `<button class="opt ${c}" data-q="${i}" data-o="${j}" ${done?'disabled':''}>${o}</button>`}).join('')}</div>
+      ${done?`<p class="why"><b>${ans[i]===q.a?'صح ✓':'الجواب الصحيح: '+q.o[q.a]}</b>${q.w}</p>`:''}</div>`};
+  $('partA').innerHTML=[0,1,2].map(html).join('');
+  $('partB').innerHTML=[3,4].map(html).join('');
+}
+function score(){return Object.keys(ans).filter(i=>ans[i]===Q[i].a).length}
+function finish(){
+  clearInterval(tick);tick=null;const s=score();
+  $('scoreTop').textContent=ar(s);$('scoreBig').textContent=ar(s)+'/٥';
+  $('verdict').textContent=s===5?'ممتاز! جاهز لليلة الاختبار.':s>=3?'زين! راجع الشرح تحت الأسئلة اللي فاتتك.':'ولا يهمك، الشرح تحت كل سؤال هو الدرس.';
+  $('result').classList.add('show');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  if(!tick)startTimer();
+  ans[+b.dataset.q]=+b.dataset.o;renderQ();
+  if(Object.keys(ans).length===Q.length)finish();
+});
+function startTimer(){
+  clearInterval(tick);secs=180;$('start').textContent='بدأ الاختبار';$('start').disabled=true;
+  tick=setInterval(()=>{secs--;$('timer').textContent=ar(Math.floor(Math.max(secs,0)/60))+':'+ar(String(Math.max(secs,0)%60).padStart(2,'0'));if(secs<=0){clearInterval(tick);$('timer').textContent='انتهى الوقت';}},1000);
+}
+function startQuiz(){
+  ans={};renderQ();$('result').classList.remove('show');$('scoreTop').textContent='–';$('timer').textContent='٣:٠٠';
+  startTimer();
+  $('quiz').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('start').addEventListener('click',startQuiz);
+$('again').addEventListener('click',()=>{$('start').disabled=false;startQuiz()});
+$('name').value=store.get('name','');$('name').addEventListener('input',e=>store.set('name',e.target.value));
+
+function renderShop(){
+  $('shop').innerHTML=S.map((s,i)=>`<button class="item ${pick.includes(i)?'on':''} ${s.k==='x'?'bad':''}" data-i="${i}" aria-pressed="${pick.includes(i)}"><span>${s.n}</span><span class="p">${ar(s.p)} ر.س</span></button>`).join('');
+  const t=pick.reduce((a,i)=>a+S[i].p,0),over=t>10;
+  $('bar').classList.toggle('over',over);$('bar').firstElementChild.style.width=Math.min(t*10,100)+'%';
+  $('spent').textContent='صرفت '+ar(t)+' ريال';$('left').textContent=over?'تجاوزت الميزانية بـ'+ar(t-10)+' ريال':'باقي '+ar(10-t)+' ريال';
+  const k=new Set(pick.map(i=>S[i].k)),bad=k.has('x');
+  const ok=k.has('p')&&k.has('f')&&k.has('w')&&!bad&&!over;
+  $('mix').textContent=ok?'✓ سناك متوازن وبأقل من ١٠ ريال، ومن نفس البقالة. تقدر عليها!':bad?'فيه اختيار غير صحي في سلّتك. جرّب بديله الصحي.':'الشرط: بروتين أو ألياف + فاكهة أو تمر + موية.';
+  $('mix').style.color=ok?'var(--grn)':bad||over?'var(--red)':'';
+}
+$('shop').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;const i=+b.dataset.i;pick=pick.includes(i)?pick.filter(x=>x!==i):[...pick,i];store.set('pick',pick);renderShop()});
+
+['if1','then1'].forEach(id=>{$(id).value=store.get(id,'');$(id).addEventListener('input',e=>store.set(id,e.target.value))});
+
+function renderDays(){
+  $('days').innerHTML=days.map((d,i)=>`<button class="day ${d?'on':''}" data-d="${i}" aria-pressed="${!!d}" aria-label="اليوم ${ar(i+1)}">${d?'✓':ar(i+1)}</button>`).join('');
+  const n=days.filter(Boolean).length;
+  $('goal').textContent=n>=5?'🎯 '+ar(n)+' من ٧، وصلت الهدف!':'هدفنا: ٥ أيام من ٧ أو أكثر · عندك '+ar(n);
+}
+$('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;const i=+b.dataset.d;days[i]=days[i]?0:1;store.set('days',days);renderDays()});
+
+renderQ();renderShop();renderDays();
+}
+</script>
+</body>
+</html>
